@@ -4,7 +4,7 @@
   </a>
 </p>
 
-# 🌌 BlaiseVue Ecosystem & Package Hub
+# BlaiseVue Ecosystem & Package Hub
 
 Central package hub, registry index, and community extensions/tools repository for **[BlaiseVue](https://github.com/affonsoelias/BlaiseVue)** (`affonsoelias/blaisevue-ecosystem`), following the same Registry `v1.0` and integrity standard as [`affonsoelias/BlaiseNotebook-ecosystem`](https://github.com/affonsoelias/BlaiseNotebook-ecosystem) and [`affonsoelias/DelSafe-ecosystem`](https://github.com/affonsoelias/DelSafe-ecosystem).
 
