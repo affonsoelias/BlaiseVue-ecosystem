@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://github.com/affonsoelias/blaisevue-ecosystem">
+    <img src="doc/brand/banner.png" alt="BlaiseVue Ecosystem: Official Packages, Registry & Developer Tools" width="100%">
+  </a>
+</p>
+
 # 🌌 BlaiseVue Ecosystem & Package Hub
 
 Central package hub, registry index, and community extensions/tools repository for **[BlaiseVue](https://github.com/affonsoelias/BlaiseVue)** (`affonsoelias/blaisevue-ecosystem`), following the same Registry `v1.0` and integrity standard as [`affonsoelias/BlaiseNotebook-ecosystem`](https://github.com/affonsoelias/BlaiseNotebook-ecosystem) and [`affonsoelias/DelSafe-ecosystem`](https://github.com/affonsoelias/DelSafe-ecosystem).
@@ -56,6 +62,7 @@ bv lib update
 ## 🏛️ Repository Structure
 
 - **`doc/`**: Guides for installing, structuring, packaging, custom registries, and developer tools.
+- **`doc/brand/`**: Official icon (`logo.png`, `logo-transparent.png`, `logo-dark.png`) and README banner (`banner.png`).
 - **`packages/`**: Official, co-official, and community libraries (`.pas` / `.bv` / optional `.dels`), including [`packages/_template`](packages/_template).
 - **`tools/`**: Auxiliary developer tools and backend integrations (`tool.json` + CLI scripts), including [`tools/_template`](tools/_template).
 - **`examples/`**: Complete runnable BlaiseVue demo projects consuming ecosystem packages.
