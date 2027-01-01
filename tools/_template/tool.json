@@ -1,0 +1,17 @@
+{
+  "name": "my-blaisevue-tool",
+  "version": "1.0.0",
+  "category": "Developer Productivity",
+  "description": "Describe your BlaiseVue developer tool here",
+  "author": "Your Name",
+  "license": "MIT",
+  "type": "community",
+  "command": "my-tool",
+  "aliases": ["my-tool"],
+  "bin": "run.py",
+  "scripts": {
+    "status": "status.py",
+    "install": "install.py",
+    "remove": "remove.py"
+  }
+}

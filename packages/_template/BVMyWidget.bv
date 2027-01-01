@@ -1,0 +1,12 @@
+<template>
+  <div class="my-widget">
+    <h4>{{ title }}</h4>
+    <p>{{ message }}</p>
+  </div>
+</template>
+
+<script>
+  props:
+    title: string = 'My Widget';
+    message: string = 'Hello from BlaiseVue Ecosystem!';
+</script>

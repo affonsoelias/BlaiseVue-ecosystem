@@ -1,0 +1,20 @@
+* text=auto
+
+*.pas text eol=lf
+*.bv text eol=lf
+*.dels text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+*.txt text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+
+*.bat text eol=crlf
+*.ps1 text eol=crlf

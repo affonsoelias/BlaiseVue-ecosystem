@@ -2,12 +2,16 @@
   "name": "blaisevue-ecosystem",
   "description": "Official community ecosystem, library registry and developer tools for BlaiseVue",
   "version": "1.0.0",
+  "registry": "registry/index.json",
+  "repository": "https://github.com/affonsoelias/blaisevue-ecosystem",
   "packages": {
     "test": {
       "name": "test",
       "description": "Test verification package for BlaiseVue ecosystem",
       "latest": "1.1.0",
       "versions": ["1.0.0", "1.1.0"],
+      "subdir": "packages/test",
+      "checksum": "b1ffb7f1e4502aa169e944469472901b4a951bada363af02a23de39d34ba473a",
       "download": "https://github.com/affonsoelias/blaisevue-ecosystem/releases/download/{tag}/{package}-{version}.zip"
     }
   },
@@ -18,9 +22,12 @@
       "category": "Backend Framework",
       "description": "Co-official Horse microframework backend integration for BlaiseVue with isolated server-horse/ scaffolding",
       "latest": "1.0.0",
+      "subdir": "tools/blaise-horse",
+      "checksum": "ad3cdf916babd0e31e099ec05f843c279a8a4dddc03376a12ddcc552a9ca2c06",
       "versions": [
         {
           "version": "1.0.0",
+          "checksum": "ad3cdf916babd0e31e099ec05f843c279a8a4dddc03376a12ddcc552a9ca2c06",
           "download_url": "https://github.com/affonsoelias/blaisevue-ecosystem/releases/download/{tag}/{package}-{version}.zip"
         }
       ]
@@ -31,9 +38,12 @@
       "category": "Ecosystem Verification",
       "description": "Verification and testing tool for the BlaiseVue ecosystem",
       "latest": "1.0.0",
+      "subdir": "tools/test-tool",
+      "checksum": "bff042f6f38b7c6fc8334fdf323547ad331fd74aabbdc409f29ba3c1dc063216",
       "versions": [
         {
           "version": "1.0.0",
+          "checksum": "bff042f6f38b7c6fc8334fdf323547ad331fd74aabbdc409f29ba3c1dc063216",
           "download_url": "https://github.com/affonsoelias/blaisevue-ecosystem/releases/download/{tag}/{package}-{version}.zip"
         }
       ]

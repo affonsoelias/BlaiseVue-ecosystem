@@ -136,10 +136,16 @@ Community authors are encouraged to use descriptive package names, prefixes, or 
 
 ---
 
-## 🚀 6. Submitting via Pull Request
+## 🚀 6. Submitting via Pull Request (`registry/index.json`)
 
 1. Fork the [`blaisevue-ecosystem`](https://github.com/affonsoelias/blaisevue-ecosystem) repository.
-2. Add your package manifest entry into `ecosystem.json`.
-3. (Optional) Add your runnable demo to `examples/<package>/` and documentation to `doc/packages/<package>.md`.
-4. Submit a Pull Request targeting the `main` branch.
-5. Once merged, every BlaiseVue developer will discover and receive your package upon running `bv repo sync`!
+2. Copy `packages/_template` (or `tools/_template`) into `packages/<name>` (or `tools/<name>`), update the manifest (`package.json` or `tool.json`), `README.md`, and `CHANGELOG.md`.
+3. Add your entry to **`registry/index.json`** (Schema `1.0`) — and optionally mirror it in `ecosystem.json` for older `bv` CLI versions.
+4. Stamp and verify canonical LF-normalized SHA-256 checksums locally:
+   ```bash
+   python scripts/verify_registry_entry.py --index registry/index.json --local-root . --stamp-checksums
+   python scripts/verify_registry_entry.py --index registry/index.json --local-root . --all
+   ```
+5. (Optional) Add your runnable demo to `examples/<package>/` and documentation to `doc/packages/<package>.md`.
+6. Submit a Pull Request targeting the `main` branch. GitHub Actions (`.github/workflows/verify-registry-pr.yml`) will automatically verify schema, manifest, checksum, compilation/syntax, and reserved namespace rules on Linux and Windows.
+7. Once merged, every BlaiseVue developer will discover and verify your package via `bv repo sync`, `bv lib install <name>`, and `bv lib audit` (or `bv tool install`/`audit`)!

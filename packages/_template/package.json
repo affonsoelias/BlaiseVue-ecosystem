@@ -1,0 +1,9 @@
+{
+  "name": "my-blaisevue-package",
+  "version": "1.0.0",
+  "description": "Describe your BlaiseVue package here",
+  "author": "Your Name",
+  "license": "MIT",
+  "language": "pascal",
+  "main": "MyPackage.pas"
+}

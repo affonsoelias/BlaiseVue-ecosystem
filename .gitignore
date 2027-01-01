@@ -3,11 +3,22 @@ dist/
 *.zip
 *.sha256
 
-# Compiler units and binaries
+# Compiler units, generated files and binaries
+bin/
+build/
+generated/
+.delsafe/
 *.o
 *.ppu
 *.exe
 *.tmp
+
+# Python & Node caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+node_modules/
 
 # OS files
 .DS_Store

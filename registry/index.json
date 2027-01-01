@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2027-01-01T00:41:21Z",
+  "repository": "https://github.com/affonsoelias/blaisevue-ecosystem",
+  "packages": [
+    {
+      "name": "test",
+      "version": "1.1.0",
+      "description": "BlaiseVue Ecosystem Test Package",
+      "author": "BlaiseVue Core Team",
+      "license": "Modified LGPL v2.1 with Static Linking Exception",
+      "language": "pascal",
+      "classification": "co-official",
+      "entry": "BlaiseTest.pas",
+      "git": "https://github.com/affonsoelias/blaisevue-ecosystem.git",
+      "tag": "test@1.1.0",
+      "subdir": "packages/test",
+      "download_url": "https://github.com/affonsoelias/blaisevue-ecosystem/releases/download/test@1.1.0/test-1.1.0.zip",
+      "checksum": "b1ffb7f1e4502aa169e944469472901b4a951bada363af02a23de39d34ba473a",
+      "published_at": "2026-11-01T14:53:49Z"
+    }
+  ],
+  "tools": [
+    {
+      "name": "blaise-horse",
+      "version": "1.0.0",
+      "category": "Backend Framework",
+      "description": "Co-official Horse microframework backend integration for BlaiseVue with isolated server-horse/ scaffolding",
+      "author": "BlaiseVue Core Team",
+      "license": "MIT",
+      "language": "python",
+      "classification": "co-official",
+      "command": "horse",
+      "bin": "run.py",
+      "git": "https://github.com/affonsoelias/blaisevue-ecosystem.git",
+      "tag": "blaise-horse@1.0.0",
+      "subdir": "tools/blaise-horse",
+      "download_url": "https://github.com/affonsoelias/blaisevue-ecosystem/releases/download/blaise-horse@1.0.0/blaise-horse-1.0.0.zip",
+      "checksum": "ad3cdf916babd0e31e099ec05f843c279a8a4dddc03376a12ddcc552a9ca2c06",
+      "published_at": "2026-11-01T00:00:00Z"
+    },
+    {
+      "name": "test-tool",
+      "version": "1.0.0",
+      "category": "Ecosystem Verification",
+      "description": "Verification and testing tool for the BlaiseVue ecosystem",
+      "author": "BlaiseVue Core Team",
+      "license": "MIT",
+      "language": "python",
+      "classification": "co-official",
+      "bin": "run.py",
+      "git": "https://github.com/affonsoelias/blaisevue-ecosystem.git",
+      "tag": "test-tool@1.0.0",
+      "subdir": "tools/test-tool",
+      "download_url": "https://github.com/affonsoelias/blaisevue-ecosystem/releases/download/test-tool@1.0.0/test-tool-1.0.0.zip",
+      "checksum": "bff042f6f38b7c6fc8334fdf323547ad331fd74aabbdc409f29ba3c1dc063216",
+      "published_at": "2026-11-01T00:00:00Z"
+    }
+  ]
+}
