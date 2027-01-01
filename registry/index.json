@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2027-01-01T00:41:21Z",
+  "updated_at": "2027-01-01T04:36:31Z",
   "repository": "https://github.com/affonsoelias/blaisevue-ecosystem",
   "packages": [
     {
@@ -18,6 +18,22 @@
       "download_url": "https://github.com/affonsoelias/blaisevue-ecosystem/releases/download/test@1.1.0/test-1.1.0.zip",
       "checksum": "b1ffb7f1e4502aa169e944469472901b4a951bada363af02a23de39d34ba473a",
       "published_at": "2026-11-01T14:53:49Z"
+    },
+    {
+      "name": "blaise-three",
+      "version": "1.3.0",
+      "description": "Co-official Three.js WebGL 3D engine wrapper and reactive canvas component for BlaiseVue",
+      "author": "BlaiseVue Core Team",
+      "license": "Modified LGPL v2.1 with Static Linking Exception",
+      "language": "pascal",
+      "classification": "co-official",
+      "entry": "BlaiseThree.pas",
+      "git": "https://github.com/affonsoelias/blaisevue-ecosystem.git",
+      "tag": "blaise-three@1.3.0",
+      "subdir": "packages/blaise-three",
+      "download_url": "https://github.com/affonsoelias/blaisevue-ecosystem/releases/download/blaise-three@1.3.0/blaise-three-1.3.0.zip",
+      "checksum": "84dcb6714b93a84cc1b791371329ad928bd89fe3b20284a9a83190d0bde821c8",
+      "published_at": "2027-01-01T00:00:00Z"
     }
   ],
   "tools": [

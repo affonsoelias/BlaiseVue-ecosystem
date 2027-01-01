@@ -1,0 +1,33 @@
+<template>
+  <section class="three-wasm-wave">
+    <h2>DelSafe WebAssembly 3D Math</h2>
+    <p>
+      Uses <code>&lt;script lang="delsafe" target="wasm"&gt;</code> so BlaiseVue compiles
+      pure DelSafe functions straight to <code>/wasm/DelSafeWasmWave.wasm</code>.
+    </p>
+    <p>
+      Sample wave height: <strong>{{ waveAt(1.0, 2.0, 0.5) }}</strong> |
+      Sphere hit check: <strong>{{ sphereHit(0.5, 0.2, 0.1, 1.0) }}</strong>
+    </p>
+    <bv-three-canvas height="320px" :showGrid="true" :showHud="true"></bv-three-canvas>
+  </section>
+</template>
+
+<script lang="delsafe" target="wasm">
+  methods:
+    function waveAt(x: Float64; z: Float64; t: Float64) return Float64 is
+    var
+      p: Float64;
+    begin
+      p := x * 0.7 + z * 0.5 + t;
+      return (p - (p * p * p) / 6.0) * 0.12;
+    end waveAt;
+
+    function sphereHit(dx: Float64; dy: Float64; dz: Float64; rSum: Float64) return Int32 is
+    begin
+      if ((dx * dx) + (dy * dy) + (dz * dz)) <= (rSum * rSum) then
+        return 1;
+      end if;
+      return 0;
+    end sphereHit;
+</script>

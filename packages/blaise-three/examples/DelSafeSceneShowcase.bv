@@ -1,0 +1,95 @@
+<template>
+  <section class="three-delsafe-showcase">
+    <h2>DelSafe Declarative 3D Scene</h2>
+    <p>
+      Orbit step: <strong>{{ step }}</strong> |
+      Projection: <strong>{{ orthoMode ? 'Orthographic' : 'Perspective' }}</strong>
+    </p>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button type="button" class="bv-three-btn" @click="step = step + 1">Step Orbit</button>
+      <button type="button" class="bv-three-btn" @click="orthoMode = !orthoMode">Toggle Ortho</button>
+    </div>
+    <bv-three-canvas
+      height="360px"
+      background="#0f172a"
+      :shadows="true"
+      :showGrid="true"
+      :showHud="true"
+      :bloom="true"
+      :bloomStrength="0.4"
+      :bloomThreshold="0.72"
+      :enableLabels="true"
+      :demoCube="false"
+      :downloadPng="false"
+      :sceneObjects="buildScene(step)"
+      :cameraState="buildCamera(orthoMode)">
+    </bv-three-canvas>
+  </section>
+</template>
+
+<script lang="delsafe" uses="blaise_three_math">
+  data:
+    step: integer = 0;
+    orthoMode: boolean = false;
+
+  methods:
+    function buildScene(curStep: Int32) return String is
+    var
+      angle: Float64;
+      ox: Float64;
+      oz: Float64;
+      oy: Float64;
+      w00: Float64;
+      w01: Float64;
+      w02: Float64;
+      w10: Float64;
+      w11: Float64;
+      w12: Float64;
+      w20: Float64;
+      w21: Float64;
+      w22: Float64;
+      t: Float64;
+      s: String;
+    begin
+      t := curStep * 0.55;
+      angle := curStep * 0.65;
+      ox := blaise_three_math.OrbitPosX(2.4, angle);
+      oz := blaise_three_math.OrbitPosZ(2.4, angle);
+      oy := 1.0 + blaise_three_math.WaveHeight(ox, oz, t, 1.0, 0.35);
+
+      w00 := 0.35 + blaise_three_math.WaveHeight(-1.2, -1.2, t, 1.1, 0.32);
+      w01 := 0.35 + blaise_three_math.WaveHeight(0.0, -1.2, t, 1.1, 0.32);
+      w02 := 0.35 + blaise_three_math.WaveHeight(1.2, -1.2, t, 1.1, 0.32);
+      w10 := 0.35 + blaise_three_math.WaveHeight(-1.2, 0.0, t, 1.1, 0.32);
+      w11 := 0.35 + blaise_three_math.WaveHeight(0.0, 0.0, t, 1.1, 0.32);
+      w12 := 0.35 + blaise_three_math.WaveHeight(1.2, 0.0, t, 1.1, 0.32);
+      w20 := 0.35 + blaise_three_math.WaveHeight(-1.2, 1.2, t, 1.1, 0.32);
+      w21 := 0.35 + blaise_three_math.WaveHeight(0.0, 1.2, t, 1.1, 0.32);
+      w22 := 0.35 + blaise_three_math.WaveHeight(1.2, 1.2, t, 1.1, 0.32);
+
+      s := "[" +
+        "{\"id\":\"ds-core\",\"kind\":\"sphere\",\"radius\":0.55,\"x\":0,\"y\":1.15,\"z\":0,\"color\":\"#a855f7\",\"metalness\":0.65,\"roughness\":0.2,\"emissive\":\"#7e22ce\",\"emissiveIntensity\":0.45,\"label\":\"DelSafe Core\",\"labelY\":0.9}," +
+        "{\"id\":\"ds-sat\",\"kind\":\"sphere\",\"radius\":0.34,\"x\":" + FloatToStr(ox) + ",\"y\":" + FloatToStr(oy) + ",\"z\":" + FloatToStr(oz) + ",\"color\":\"#38bdf8\",\"metalness\":0.7,\"roughness\":0.2,\"label\":\"DelSafe Orbit\",\"labelY\":0.65}," +
+        "{\"id\":\"ds-wave\",\"kind\":\"instancedBoxes\",\"w\":0.55,\"h\":0.55,\"d\":0.55,\"instances\":[" +
+          "{\"x\":-1.2,\"y\":" + FloatToStr(w00) + ",\"z\":-1.2,\"color\":\"#38bdf8\"}," +
+          "{\"x\":0,\"y\":" + FloatToStr(w01) + ",\"z\":-1.2,\"color\":\"#22c55e\"}," +
+          "{\"x\":1.2,\"y\":" + FloatToStr(w02) + ",\"z\":-1.2,\"color\":\"#f59e0b\"}," +
+          "{\"x\":-1.2,\"y\":" + FloatToStr(w10) + ",\"z\":0,\"color\":\"#a855f7\"}," +
+          "{\"x\":0,\"y\":" + FloatToStr(w11) + ",\"z\":0,\"color\":\"#38bdf8\"}," +
+          "{\"x\":1.2,\"y\":" + FloatToStr(w12) + ",\"z\":0,\"color\":\"#22c55e\"}," +
+          "{\"x\":-1.2,\"y\":" + FloatToStr(w20) + ",\"z\":1.2,\"color\":\"#f59e0b\"}," +
+          "{\"x\":0,\"y\":" + FloatToStr(w21) + ",\"z\":1.2,\"color\":\"#a855f7\"}," +
+          "{\"x\":1.2,\"y\":" + FloatToStr(w22) + ",\"z\":1.2,\"color\":\"#38bdf8\"}" +
+        "]}" +
+      "]";
+      return s;
+    end buildScene;
+
+    function buildCamera(ortho: Bool) return String is
+    begin
+      if ortho then
+        return "{\"preset\":\"isometric\",\"distance\":6.5,\"orthographic\":true,\"frustumSize\":7.5}";
+      end if;
+      return "{\"preset\":\"isometric\",\"distance\":6.5,\"orthographic\":false}";
+    end buildCamera;
+</script>

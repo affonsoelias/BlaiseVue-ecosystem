@@ -1,0 +1,442 @@
+<template>
+  <div class="bv-three-root" :style="'width:' + width + ';height:' + height + ';background:' + background">
+    <div class="bv-three-hud" v-if="showHud">
+      <div class="bv-three-hud-group">
+        <button type="button" class="bv-three-btn" @click="setIso">Iso</button>
+        <button type="button" class="bv-three-btn" @click="setFront">Front</button>
+        <button type="button" class="bv-three-btn" @click="setTop">Top</button>
+        <button type="button" :class="'bv-three-btn' + (isOrtho ? ' is-active' : '')" @click="toggleCamera">{{ isOrtho ? 'Ortho' : 'Persp' }}</button>
+        <button type="button" :class="'bv-three-btn' + (bloomActive ? ' is-active' : '')" @click="toggleBloom">Bloom</button>
+        <button type="button" :class="'bv-three-btn' + (gridActive ? ' is-active' : '')" @click="toggleGrid">Grid</button>
+        <button type="button" v-if="transformControls" :class="'bv-three-btn' + (transformMode === 'translate' ? ' is-active' : '')" @click="setModeTranslate">Move</button>
+        <button type="button" v-if="transformControls" :class="'bv-three-btn' + (transformMode === 'rotate' ? ' is-active' : '')" @click="setModeRotate">Rotate</button>
+        <button type="button" v-if="transformControls" :class="'bv-three-btn' + (transformMode === 'scale' ? ' is-active' : '')" @click="setModeScale">Scale</button>
+        <button type="button" v-if="transformControls" class="bv-three-btn" @click="detachGizmo">Detach</button>
+        <button type="button" class="bv-three-btn" @click="resetView">Reset</button>
+        <button type="button" class="bv-three-btn" @click="takeScreenshot">PNG</button>
+      </div>
+      <div class="bv-three-hud-group">
+        <span class="bv-three-badge">{{ fpsText }}</span>
+      </div>
+    </div>
+    <div b-ref="threeHost" class="bv-three-canvas"></div>
+    <div class="bv-three-error" v-if="webglError !== ''">{{ webglError }}</div>
+  </div>
+</template>
+
+<script uses="SysUtils, Web, BlaiseThree, BVPascalDX">
+  props:
+    width: string = '100%';
+    height: string = '420px';
+    background: string = '#0f172a';
+    shadows: boolean = true;
+    showGrid: boolean = false;
+    showAxes: boolean = false;
+    showHud: boolean = false;
+    autoRotate: boolean = true;
+    orbitControls: boolean = true;
+    transformControls: boolean = false;
+    orthographic: boolean = false;
+    bloom: boolean = false;
+    bloomStrength: double = 0.45;
+    bloomThreshold: double = 0.70;
+    enableLabels: boolean = false;
+    sceneObjects: JSValue = null;
+    cameraState: JSValue = null;
+    hdriUrl: string = '';
+    hdriBackground: boolean = false;
+    downloadPng: boolean = true;
+    demoCube: boolean = true;
+
+  data:
+    gridActive: boolean = false;
+    axesActive: boolean = false;
+    isOrtho: boolean = false;
+    bloomActive: boolean = false;
+    transformMode: string = 'translate';
+    fpsText: string = 'WebGL';
+    webglError: string = '';
+
+  methods:
+    procedure setIso;
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then Ctx.SetCameraPreset(tcpIsometric, 6.0);
+    end;
+
+    procedure setFront;
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then Ctx.SetCameraPreset(tcpFront, 6.0);
+    end;
+
+    procedure setTop;
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then Ctx.SetCameraPreset(tcpTop, 6.5);
+    end;
+
+    procedure toggleGrid;
+    var
+      Ctx: TThreeSceneContext;
+      NextState: Boolean;
+    begin
+      NextState := not Boolean(this['gridActive']);
+      this['gridActive'] := NextState;
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then Ctx.SetGridVisible(NextState);
+    end;
+
+    procedure toggleCamera;
+    var
+      Ctx: TThreeSceneContext;
+      NextOrtho: Boolean;
+    begin
+      NextOrtho := not Boolean(this['isOrtho']);
+      this['isOrtho'] := NextOrtho;
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+      begin
+        if NextOrtho then
+          Ctx.SetCameraKind(tckOrthographic, 8.0)
+        else
+          Ctx.SetCameraKind(tckPerspective, 8.0);
+      end;
+    end;
+
+    procedure toggleBloom;
+    var
+      Ctx: TThreeSceneContext;
+      NextBloom: Boolean;
+    begin
+      NextBloom := not Boolean(this['bloomActive']);
+      this['bloomActive'] := NextBloom;
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+      begin
+        if NextBloom then
+          Ctx.EnableBloom(Double(this['bloomStrength']), 0.35, Double(this['bloomThreshold']))
+        else
+          Ctx.DisableBloom;
+      end;
+    end;
+
+    procedure resetView;
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+      begin
+        Ctx.SetCameraTarget(0, 0.5, 0);
+        Ctx.SetCameraPreset(tcpIsometric, 6.0);
+      end;
+    end;
+
+    procedure setModeTranslate;
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      this['transformMode'] := 'translate';
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then Ctx.SetTransformMode(ttmTranslate);
+    end;
+
+    procedure setModeRotate;
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      this['transformMode'] := 'rotate';
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then Ctx.SetTransformMode(ttmRotate);
+    end;
+
+    procedure setModeScale;
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      this['transformMode'] := 'scale';
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then Ctx.SetTransformMode(ttmScale);
+    end;
+
+    procedure detachGizmo;
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then Ctx.DetachTransform;
+    end;
+
+    procedure takeScreenshot;
+    var
+      Ctx: TThreeSceneContext;
+      DataUrl: string;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if not Assigned(Ctx) then Exit;
+      DataUrl := Ctx.CaptureScreenshot('image/png');
+      if DataUrl <> '' then
+      begin
+        Emit(this, 'screenshot', DataUrl);
+        if Boolean(this['downloadPng']) then
+          Ctx.DownloadScreenshot('blaise-three.png', 'image/png');
+      end;
+    end;
+
+  watch:
+    procedure background(newVal: JSValue);
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) and (newVal <> nil) then
+        Ctx.SetBackground(ThreeParseHexColor(string(newVal), $0f172a));
+    end;
+
+    procedure autoRotate(newVal: JSValue);
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+        Ctx.AutoRotate := Boolean(newVal);
+    end;
+
+    procedure showGrid(newVal: JSValue);
+    var
+      Ctx: TThreeSceneContext;
+      OnOff: Boolean;
+    begin
+      OnOff := Boolean(newVal);
+      this['gridActive'] := OnOff;
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+        Ctx.SetGridVisible(OnOff);
+    end;
+
+    procedure showAxes(newVal: JSValue);
+    var
+      Ctx: TThreeSceneContext;
+      OnOff: Boolean;
+    begin
+      OnOff := Boolean(newVal);
+      this['axesActive'] := OnOff;
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+        Ctx.SetAxesVisible(OnOff);
+    end;
+
+    procedure orthographic(newVal: JSValue);
+    var
+      Ctx: TThreeSceneContext;
+      OnOff: Boolean;
+    begin
+      OnOff := Boolean(newVal);
+      this['isOrtho'] := OnOff;
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+      begin
+        if OnOff then
+          Ctx.SetCameraKind(tckOrthographic, 8.0)
+        else
+          Ctx.SetCameraKind(tckPerspective, 8.0);
+      end;
+    end;
+
+    procedure bloom(newVal: JSValue);
+    var
+      Ctx: TThreeSceneContext;
+      OnOff: Boolean;
+    begin
+      OnOff := Boolean(newVal);
+      this['bloomActive'] := OnOff;
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+      begin
+        if OnOff then
+          Ctx.EnableBloom(Double(this['bloomStrength']), 0.35, Double(this['bloomThreshold']))
+        else
+          Ctx.DisableBloom;
+      end;
+    end;
+
+    procedure hdriUrl(newVal: JSValue);
+    var
+      Ctx: TThreeSceneContext;
+      UrlStr: string;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if not Assigned(Ctx) then Exit;
+      UrlStr := Trim(string(newVal));
+      if UrlStr = '' then
+        Ctx.ClearEnvironment
+      else
+        Ctx.LoadHDRI(UrlStr, Boolean(this['hdriBackground']), 1.0);
+    end;
+
+    procedure sceneObjects(newVal: JSValue);
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+        Ctx.SyncDeclarativeScene(newVal);
+    end;
+
+    procedure cameraState(newVal: JSValue);
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+      begin
+        Ctx.ApplyDeclarativeCamera(newVal);
+        this['isOrtho'] := (Ctx.GetCameraKind = tckOrthographic);
+      end;
+    end;
+
+  mounted:
+    var
+      HostEl: TJSHTMLElement;
+      Ctx: TThreeSceneContext;
+      RefsObj: TJSObject;
+      BgColor, InitW, InitH: Integer;
+      GridOn, AxesOn: Boolean;
+    begin
+      RefsObj := TJSObject(this['$refs']);
+      if not Assigned(RefsObj) then Exit;
+      HostEl := TJSHTMLElement(RefsObj['threeHost']);
+      if not Assigned(HostEl) then Exit;
+
+      InitW := HostEl.clientWidth;
+      InitH := HostEl.clientHeight;
+      if InitW <= 0 then InitW := 640;
+      if InitH <= 0 then InitH := 420;
+
+      GridOn := Boolean(this['showGrid']);
+      AxesOn := Boolean(this['showAxes']);
+      this['gridActive'] := GridOn;
+      this['axesActive'] := AxesOn;
+      this['isOrtho'] := Boolean(this['orthographic']);
+      this['bloomActive'] := Boolean(this['bloom']);
+
+      BgColor := ThreeParseHexColor(string(this['background']), $0f172a);
+      Ctx := TThreeSceneContext.Create(HostEl, InitW, InitH, BgColor, True);
+      if not Ctx.IsReady then
+      begin
+        if not ThreeIsReady then
+          this['webglError'] := 'Three.js is not loaded. Run "bv npm install three" and rebuild.'
+        else
+          this['webglError'] := 'WebGL renderer is unavailable in this environment.';
+        this['_threeCtx'] := Ctx;
+        Exit;
+      end;
+
+      Ctx.AutoRotate := Boolean(this['autoRotate']);
+      Ctx.AddAmbientLight($ffffff, 0.55);
+      Ctx.AddHemisphereLight($e0f2fe, $1e293b, 0.5);
+      Ctx.AddDirectionalLight($ffffff, 1.35, 5, 8, 6, Boolean(this['shadows']));
+      if Boolean(this['shadows']) then
+      begin
+        Ctx.EnableShadows(tsqMedium);
+        Ctx.AddShadowFloor(24, $020617, 0.35);
+      end;
+      if GridOn then Ctx.AddGridHelper(12, 12, $38bdf8, $334155);
+      if AxesOn then Ctx.AddAxesHelper(2.5);
+      Ctx.SetDemoCube(Boolean(this['demoCube']));
+      Ctx.SetCameraTarget(0, 0.5, 0);
+      Ctx.SetCameraPreset(tcpIsometric, 6.0);
+      if Boolean(this['orthographic']) then
+        Ctx.SetCameraKind(tckOrthographic, 8.0);
+      if Boolean(this['orbitControls']) then
+        Ctx.EnableOrbitControls;
+      if Boolean(this['enableLabels']) then
+        Ctx.EnableLabels;
+      if Boolean(this['bloom']) then
+        Ctx.EnableBloom(Double(this['bloomStrength']), 0.35, Double(this['bloomThreshold']));
+      if this['sceneObjects'] <> nil then
+        Ctx.SyncDeclarativeScene(this['sceneObjects']);
+      if this['cameraState'] <> nil then
+      begin
+        Ctx.ApplyDeclarativeCamera(this['cameraState']);
+        this['isOrtho'] := (Ctx.GetCameraKind = tckOrthographic);
+      end;
+
+      if Trim(string(this['hdriUrl'])) <> '' then
+        Ctx.LoadHDRI(Trim(string(this['hdriUrl'])), Boolean(this['hdriBackground']), 1.0);
+
+      if Boolean(this['transformControls']) then
+      begin
+        Ctx.EnableTransformControls(
+          procedure(Obj: JSValue; const Pos, RotDeg, Scale: TThreeVec3)
+          begin
+            Emit(this, 'transform', Obj);
+          end
+        );
+      end;
+
+      Ctx.EnablePicking(
+        procedure(const Hit: TThreePickResult)
+        begin
+          if Hit.Hit then
+          begin
+            if Boolean(this['transformControls']) then
+              Ctx.AttachTransform(Hit.Object3D);
+            Emit(this, 'pick', Hit);
+          end;
+        end
+      );
+
+      this['_threeCtx'] := Ctx;
+      this['_lastHudTick'] := 0.0;
+      Emit(this, 'ready', Ctx);
+      Ctx.StartLoop(
+        procedure(DeltaSec, ElapsedSec: Double)
+        var
+          Stats: TThreeStats;
+          LastTick: Double;
+        begin
+          LastTick := Double(this['_lastHudTick']);
+          if Boolean(this['showHud']) and ((ElapsedSec - LastTick) >= 0.75) then
+          begin
+            this['_lastHudTick'] := ElapsedSec;
+            Stats := Ctx.GetStats;
+            if Stats.Fps > 0 then
+              this['fpsText'] := IntToStr(Round(Stats.Fps)) + ' FPS | ' +
+                IntToStr(Stats.Triangles) + ' tris';
+          end;
+        end
+      );
+    end;
+
+  beforeUnmount:
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+      begin
+        Ctx.Dispose;
+        this['_threeCtx'] := nil;
+      end;
+    end;
+
+  unmounted:
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_threeCtx']);
+      if Assigned(Ctx) then
+      begin
+        Ctx.Dispose;
+        this['_threeCtx'] := nil;
+      end;
+    end;
+</script>

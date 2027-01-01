@@ -1,0 +1,262 @@
+<template>
+  <div class="bv-three-root" :style="'width:' + width + ';height:' + height + ';background:' + background">
+    <div class="bv-three-hud" v-if="showHud">
+      <div class="bv-three-hud-group">
+        <button type="button" class="bv-three-btn" @click="setIso">Iso</button>
+        <button type="button" class="bv-three-btn" @click="setFront">Front</button>
+        <button type="button" class="bv-three-btn" @click="setTop">Top</button>
+        <button type="button" class="bv-three-btn" @click="fitView">Fit</button>
+        <button type="button" v-if="hasAnimations" class="bv-three-btn" @click="toggleAnim">{{ animPaused ? 'Play' : 'Pause' }}</button>
+        <button type="button" class="bv-three-btn" @click="takeScreenshot">PNG</button>
+      </div>
+      <div class="bv-three-hud-group">
+        <span class="bv-three-badge">{{ statusBadge }}</span>
+      </div>
+    </div>
+    <div b-ref="viewerHost" class="bv-three-canvas"></div>
+    <div class="bv-three-status" v-if="loading">Loading 3D model...</div>
+    <div class="bv-three-error" v-if="errorMsg !== ''">{{ errorMsg }}</div>
+  </div>
+</template>
+
+<script uses="SysUtils, Web, BlaiseThree, BVPascalDX">
+  props:
+    src: string = '';
+    format: string = 'auto';
+    width: string = '100%';
+    height: string = '440px';
+    background: string = '#0f172a';
+    stlColor: string = '#38bdf8';
+    showGrid: boolean = true;
+    showHud: boolean = true;
+    autoFit: boolean = true;
+    hdriUrl: string = '';
+    hdriBackground: boolean = false;
+    autoPlayAnimation: boolean = true;
+    downloadPng: boolean = false;
+
+  data:
+    loading: boolean = false;
+    errorMsg: string = '';
+    modelLoaded: boolean = false;
+    hasAnimations: boolean = false;
+    animPaused: boolean = false;
+    statusBadge: string = 'GLB / OBJ / STL';
+
+  methods:
+    procedure loadCurrentModel;
+    var
+      Ctx: TThreeSceneContext;
+      UrlStr, FmtStr: string;
+      ColorVal: Integer;
+    begin
+      Ctx := TThreeSceneContext(this['_viewerCtx']);
+      if (not Assigned(Ctx)) or (not Ctx.IsReady) then Exit;
+
+      UrlStr := Trim(string(this['src']));
+      Ctx.ClearUserObjects;
+      this['modelLoaded'] := False;
+      this['errorMsg'] := '';
+
+      if UrlStr = '' then
+      begin
+        this['loading'] := False;
+        this['statusBadge'] := 'No model src';
+        Exit;
+      end;
+
+      this['loading'] := True;
+      this['statusBadge'] := 'Loading...';
+      FmtStr := string(this['format']);
+      ColorVal := ThreeParseHexColor(string(this['stlColor']), $38bdf8);
+
+      Ctx.LoadModelAuto(
+        UrlStr,
+        FmtStr,
+        ColorVal,
+        Boolean(this['autoFit']),
+        procedure(ModelRoot: JSValue)
+        begin
+          this['_loadedModel'] := ModelRoot;
+          this['loading'] := False;
+          this['modelLoaded'] := True;
+          if Ctx.GetAnimationCount > 0 then
+          begin
+            this['hasAnimations'] := True;
+            if Boolean(this['autoPlayAnimation']) then
+            begin
+              Ctx.PlayAnimation(0, True, 0.25);
+              this['animPaused'] := False;
+            end
+            else
+              this['animPaused'] := True;
+            this['statusBadge'] := 'Ready (' + IntToStr(Ctx.GetAnimationCount) + ' anim)';
+          end
+          else
+          begin
+            this['hasAnimations'] := False;
+            this['statusBadge'] := 'Ready';
+          end;
+          Emit(this, 'loaded', ModelRoot);
+        end,
+        procedure(const Msg: string)
+        begin
+          this['loading'] := False;
+          this['modelLoaded'] := False;
+          this['errorMsg'] := Msg;
+          this['statusBadge'] := 'Error';
+          Emit(this, 'error', Msg);
+        end
+      );
+    end;
+
+    procedure setIso;
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_viewerCtx']);
+      if Assigned(Ctx) then Ctx.SetCameraPreset(tcpIsometric, 6.0);
+    end;
+
+    procedure setFront;
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_viewerCtx']);
+      if Assigned(Ctx) then Ctx.SetCameraPreset(tcpFront, 6.0);
+    end;
+
+    procedure setTop;
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_viewerCtx']);
+      if Assigned(Ctx) then Ctx.SetCameraPreset(tcpTop, 6.5);
+    end;
+
+    procedure fitView;
+    var
+      Ctx: TThreeSceneContext;
+      Model: JSValue;
+    begin
+      Ctx := TThreeSceneContext(this['_viewerCtx']);
+      Model := this['_loadedModel'];
+      if Assigned(Ctx) and (Model <> nil) then
+        Ctx.FitToObject(Model, 1.35);
+    end;
+
+    procedure toggleAnim;
+    var
+      Ctx: TThreeSceneContext;
+      NextPaused: Boolean;
+    begin
+      Ctx := TThreeSceneContext(this['_viewerCtx']);
+      if not Assigned(Ctx) then Exit;
+      NextPaused := not Boolean(this['animPaused']);
+      this['animPaused'] := NextPaused;
+      Ctx.PauseAnimation(NextPaused);
+    end;
+
+    procedure takeScreenshot;
+    var
+      Ctx: TThreeSceneContext;
+      DataUrl: string;
+    begin
+      Ctx := TThreeSceneContext(this['_viewerCtx']);
+      if not Assigned(Ctx) then Exit;
+      DataUrl := Ctx.CaptureScreenshot('image/png');
+      if DataUrl <> '' then
+      begin
+        Emit(this, 'screenshot', DataUrl);
+        if Boolean(this['downloadPng']) then
+          Ctx.DownloadScreenshot('model-viewer.png', 'image/png');
+      end;
+    end;
+
+  watch:
+    procedure src(newVal: JSValue);
+    begin
+      CallMethod(this, 'loadCurrentModel');
+    end;
+
+    procedure background(newVal: JSValue);
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_viewerCtx']);
+      if Assigned(Ctx) and (newVal <> nil) then
+        Ctx.SetBackground(ThreeParseHexColor(string(newVal), $0f172a));
+    end;
+
+  mounted:
+    var
+      HostEl: TJSHTMLElement;
+      Ctx: TThreeSceneContext;
+      RefsObj: TJSObject;
+      BgColor, InitW, InitH: Integer;
+    begin
+      RefsObj := TJSObject(this['$refs']);
+      if not Assigned(RefsObj) then Exit;
+      HostEl := TJSHTMLElement(RefsObj['viewerHost']);
+      if not Assigned(HostEl) then Exit;
+
+      InitW := HostEl.clientWidth;
+      InitH := HostEl.clientHeight;
+      if InitW <= 0 then InitW := 640;
+      if InitH <= 0 then InitH := 440;
+
+      BgColor := ThreeParseHexColor(string(this['background']), $0f172a);
+      Ctx := TThreeSceneContext.Create(HostEl, InitW, InitH, BgColor, True);
+      if not Ctx.IsReady then
+      begin
+        this['errorMsg'] := 'WebGL renderer unavailable (verify Three.js is installed).';
+        this['_viewerCtx'] := Ctx;
+        Exit;
+      end;
+
+      Ctx.AddAmbientLight($ffffff, 0.7);
+      Ctx.AddHemisphereLight($e0f2fe, $1e293b, 0.6);
+      Ctx.AddDirectionalLight($ffffff, 1.3, 6, 10, 6, True);
+      Ctx.EnableShadows(tsqMedium);
+      Ctx.AddShadowFloor(24, $020617, 0.3);
+      if Boolean(this['showGrid']) then
+        Ctx.AddGridHelper(12, 12, $38bdf8, $334155);
+      if Trim(string(this['hdriUrl'])) <> '' then
+        Ctx.LoadHDRI(Trim(string(this['hdriUrl'])), Boolean(this['hdriBackground']), 1.0);
+      Ctx.EnableOrbitControls;
+      Ctx.SetCameraPreset(tcpIsometric, 6.0);
+
+      this['_viewerCtx'] := Ctx;
+      this['_loadedModel'] := nil;
+      Emit(this, 'ready', Ctx);
+      Ctx.StartLoop(nil);
+      if Trim(string(this['src'])) <> '' then
+        CallMethod(this, 'loadCurrentModel');
+    end;
+
+  beforeUnmount:
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_viewerCtx']);
+      if Assigned(Ctx) then
+      begin
+        Ctx.Dispose;
+        this['_viewerCtx'] := nil;
+      end;
+      this['_loadedModel'] := nil;
+    end;
+
+  unmounted:
+    var
+      Ctx: TThreeSceneContext;
+    begin
+      Ctx := TThreeSceneContext(this['_viewerCtx']);
+      if Assigned(Ctx) then
+      begin
+        Ctx.Dispose;
+        this['_viewerCtx'] := nil;
+      end;
+      this['_loadedModel'] := nil;
+    end;
+</script>

@@ -1,0 +1,113 @@
+<template>
+  <section class="three-showcase">
+    <h2>BlaiseThree Interactive Showcase</h2>
+    <p>Selected object: <strong>{{ selectedName }}</strong></p>
+    <bv-three-canvas
+      height="460px"
+      background="#0f172a"
+      :shadows="true"
+      :showGrid="true"
+      :showAxes="true"
+      :showHud="true"
+      :transformControls="true"
+      :bloom="true"
+      :bloomStrength="0.42"
+      :bloomThreshold="0.72"
+      :enableLabels="true"
+      :downloadPng="false"
+      :demoCube="false"
+      @ready="onSceneReady"
+      @pick="onPick"
+      @screenshot="onScreenshot">
+    </bv-three-canvas>
+  </section>
+</template>
+
+<script uses="JS, BlaiseThree">
+  data:
+    selectedName: string = 'none (click any shape)';
+
+  methods:
+    procedure onSceneReady(CtxObj: JSValue);
+    var
+      Ctx: TThreeSceneContext;
+      MetalOpts: TThreeMaterialOptions;
+      Sphere, Torus, Cyl, Cone, InstRing: JSValue;
+      i, ColHex: Integer;
+      Angle: Double;
+    begin
+      Ctx := TThreeSceneContext(CtxObj);
+      if not Assigned(Ctx) then Exit;
+
+      MetalOpts := DefaultMaterialOptions($38bdf8);
+      MetalOpts.Metalness := 0.7;
+      MetalOpts.Roughness := 0.2;
+
+      Sphere := Ctx.CreateSphere(0.75, 32, MetalOpts, 'sphere-hero');
+      Ctx.SetPosition(Sphere, -2.0, 0.75, 0);
+      Ctx.SetCastReceiveShadow(Sphere, True, True);
+      Ctx.AddToScene(Sphere);
+      Ctx.AddLabel('Metallic Sphere', 0, 1.15, 0, Sphere);
+
+      Torus := Ctx.CreateTorus(0.7, 0.22, $a855f7, 'torus-ring');
+      Ctx.SetPosition(Torus, 0, 1.0, 0);
+      Ctx.SetRotationDeg(Torus, 25, 35, 0);
+      Ctx.SetCastReceiveShadow(Torus, True, True);
+      Ctx.AddToScene(Torus);
+      Ctx.AddLabel('Animated Torus', 0, 1.25, 0, Torus);
+      Ctx.AttachAnimations(Torus, Ctx.CreateSpinClip('torus-ring', 4.0, 'y'));
+      Ctx.PlayAnimation(0, True, 0);
+      Ctx.AttachTransform(Torus);
+
+      Cyl := Ctx.CreateCylinder(0.45, 0.6, 1.3, 24, $22c55e, 'cylinder-pillar');
+      Ctx.SetPosition(Cyl, 2.0, 0.65, 0);
+      Ctx.SetCastReceiveShadow(Cyl, True, True);
+      Ctx.AddToScene(Cyl);
+
+      Cone := Ctx.CreateCone(0.55, 1.1, 24, $f59e0b, 'cone-marker');
+      Ctx.SetPosition(Cone, 0, 0.55, -2.0);
+      Ctx.SetCastReceiveShadow(Cone, True, True);
+      Ctx.AddToScene(Cone);
+
+      InstRing := Ctx.CreateInstancedBoxes(16, 0.28, 0.28, 0.28, $ffffff, 'instanced-ring');
+      for i := 0 to 15 do
+      begin
+        Angle := (i / 16.0) * 2.0 * Pi;
+        Ctx.SetInstanceTransform(
+          InstRing,
+          i,
+          Vec3(Cos(Angle) * 3.2, 0.24, Sin(Angle) * 3.2),
+          Vec3(0, -Angle * 180.0 / Pi, 15),
+          Vec3(1, 1, 1)
+        );
+        case i mod 4 of
+          0: ColHex := $38bdf8;
+          1: ColHex := $a855f7;
+          2: ColHex := $22c55e;
+        else
+          ColHex := $f59e0b;
+        end;
+        Ctx.SetInstanceColor(InstRing, i, ColHex);
+      end;
+      Ctx.FinalizeInstances(InstRing);
+      Ctx.SetCastReceiveShadow(InstRing, True, True);
+      Ctx.AddToScene(InstRing);
+
+      Ctx.SetCameraTarget(0, 0.6, 0);
+      Ctx.SetCameraPreset(tcpIsometric, 6.8);
+    end;
+
+    procedure onPick(HitVal: JSValue);
+    var
+      HitObj: TJSObject;
+    begin
+      HitObj := TJSObject(HitVal);
+      if Assigned(HitObj) and (string(HitObj['Name']) <> '') then
+        this['selectedName'] := string(HitObj['Name']);
+    end;
+
+    procedure onScreenshot(DataUrl: JSValue);
+    begin
+      // Consumer can bind DataUrl to an <img> or trigger a file download
+    end;
+</script>

@@ -13,6 +13,7 @@ Unlike the core framework repository ([`affonsoelias/BlaiseVue`](https://github.
 | Package | Version | Language | License | Source | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`test`** | `1.1.0` | Pascal + `.bv` | Modified LGPL v2.1 | [`packages/test`](packages/test) | Co-official verification package for `registry/index.json`, SHA-256 audits, and `bv lib` |
+| **`blaise-three`** | `1.3.0` | Pascal + `.bv` + opt-in DelSafe/WASM (npm `three`) | Modified LGPL v2.1 | [`packages/blaise-three`](packages/blaise-three) | Co-official Three.js WebGL 3D engine (declarative `:sceneObjects` bridge, DelSafe/WASM math, `InstancedMesh`, `CSS2DRenderer`, `OrthographicCamera`, Bloom, `AnimationMixer`, PBR/HDRI, `TransformControls`) |
 
 ### Developer Tools (`tools/` -> `bv tool`)
 
